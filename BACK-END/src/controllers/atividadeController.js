@@ -9,12 +9,14 @@ async function criarAtividade(req, res, next) {
       return res.status(400).json({ erro: "Dados inválidos.", detalhes: erros });
     }
 
+    const unidade = req.body.unidade ? req.body.unidade.trim().toUpperCase() : null;
+    const nomeMateria = req.body.disciplina?.nome_materia?.trim() || null;
     const novaAtividade = await Atividade.create({
       titulo: req.body.titulo.trim(),
       descricao: req.body.descricao.trim(),
-      disciplina_nome: req.body.disciplina?.nome_materia?.trim() || null,
+      disciplina_nome: (unidade === "SENAI" || unidade === "SESI") && nomeMateria ? nomeMateria.toUpperCase() : nomeMateria,
       disciplina_tipo_ensino: req.body.disciplina?.tipo_ensino?.trim() || null,
-      unidade: req.body.unidade ? req.body.unidade.trim().toUpperCase() : null,
+      unidade,
       periodo: req.body.periodo?.trim() || null,
       imagem: req.body.imagem || null,
       pdf: req.body.pdf || null,
@@ -36,4 +38,19 @@ async function listarAtividades(req, res, next) {
   }
 }
 
-module.exports = { criarAtividade, listarAtividades };
+// DELETE /api/atividades/:id
+async function excluirAtividade(req, res, next) {
+  try {
+    const atividade = await Atividade.findByPk(req.params.id);
+    if (!atividade) {
+      return res.status(404).json({ erro: "Atividade não encontrada." });
+    }
+
+    await atividade.destroy();
+    return res.sendStatus(204);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+module.exports = { criarAtividade, listarAtividades, excluirAtividade };

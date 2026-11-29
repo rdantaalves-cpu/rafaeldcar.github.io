@@ -1,8 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { consultarSessao, criarAtividade, encerrarSessao, iniciarSessao, listarAtividades } from "./api/atividades";
+import { useEffect, useRef, useState } from "react";
+import {
+  consultarSessao,
+  criarAtividade,
+  encerrarSessao,
+  excluirAtividade,
+  iniciarSessao,
+  listarAtividades,
+} from "./api/atividades";
 
 const TAMANHO_MAXIMO_ARQUIVO = 5 * 1024 * 1024;
 const CHAVE_TEMA = "portfolio-tema";
+const MATERIAS_SENAI = [
+  "BANCO DE DADOS",
+  "CODIFICAÇÃO PARA BACKEND",
+  "DESENVOLVIMENTO DE API'S",
+  "INTERAÇÃO COM API'S",
+  "PROJETO DE FRONT-END",
+  "TESTES DE BACK-END",
+  "TESTES DE FRONT-END",
+];
+const MATERIAS_SESI = ["HUMANAS", "LINGUAGENS", "NATUREZA", "MATEMÁTICA"];
 
 function obterTemaInicial() {
   try {
@@ -34,7 +51,15 @@ function formatarData(data) {
     : valor.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 }
 
-function BarraNavegacao({ autenticado, tema, aoAlterarTema, aoEntrar, aoSair }) {
+function BarraNavegacao({
+  autenticado,
+  painelAtivo,
+  tema,
+  aoAlterarTema,
+  aoEntrar,
+  aoAlternarPainel,
+  aoSair,
+}) {
   return (
     <div className="barra-site">
       <header className="cabecalho">
@@ -42,8 +67,13 @@ function BarraNavegacao({ autenticado, tema, aoAlterarTema, aoEntrar, aoSair }) 
           Rafael Alves<span aria-hidden="true">.</span>
         </a>
         <nav aria-label="Navegação principal">
-          <a className="link-navegacao" href="#atividades">Atividades</a>
-          {autenticado ? <a className="link-navegacao" href="#cadastro">Adicionar atividade</a> : null}
+          {autenticado ? (
+            <button className="link-navegacao botao-navegacao" type="button" onClick={aoAlternarPainel}>
+              {painelAtivo ? "Ver portfólio" : "Gerenciar atividades"}
+            </button>
+          ) : (
+            <a className="link-navegacao" href="#atividades">Atividades</a>
+          )}
           <button
             className="botao-tema"
             type="button"
@@ -147,21 +177,18 @@ function SecaoAtividades({ atividades, carregando, erro, aoTentarNovamente, aoAb
   const [busca, setBusca] = useState("");
   const [unidade, setUnidade] = useState("");
   const [disciplina, setDisciplina] = useState("");
-  const [periodo, setPeriodo] = useState("");
 
-  const opcoesDisciplina = useMemo(
-    () => [...new Set(atividades.map((item) => item.disciplina?.nome_materia).filter(Boolean))].sort(), [atividades],
-  );
-  const opcoesPeriodo = useMemo(
-    () => [...new Set(atividades.map((item) => item.periodo).filter(Boolean))].sort(), [atividades],
-  );
+  const opcoesDisciplina = unidade === "SENAI"
+    ? MATERIAS_SENAI
+    : unidade === "SESI"
+      ? MATERIAS_SESI
+      : [...MATERIAS_SENAI, ...MATERIAS_SESI];
 
   const filtradas = atividades.filter((atividade) => {
     const texto = `${atividade.titulo || ""} ${atividade.descricao || ""} ${atividade.disciplina?.nome_materia || ""}`.toLocaleLowerCase("pt-BR");
     return (!busca || texto.includes(busca.trim().toLocaleLowerCase("pt-BR")))
       && (!unidade || atividade.unidade === unidade)
-      && (!disciplina || atividade.disciplina?.nome_materia === disciplina)
-      && (!periodo || atividade.periodo === periodo);
+      && (!disciplina || atividade.disciplina?.nome_materia === disciplina);
   });
 
   return (
@@ -175,13 +202,18 @@ function SecaoAtividades({ atividades, carregando, erro, aoTentarNovamente, aoAb
 
       {atividades.length > 0 ? (
         <div className="filtros" aria-label="Filtros de atividades">
-          <FiltroUnidade valor={unidade} aoAlterar={setUnidade} />
+          <FiltroUnidade
+            valor={unidade}
+            aoAlterar={(valor) => {
+              setUnidade(valor);
+              setDisciplina("");
+            }}
+          />
           <label className="filtro filtro-busca" htmlFor="busca-atividades">
             <span>Buscar</span>
             <input id="busca-atividades" type="search" value={busca} onChange={(evento) => setBusca(evento.target.value)} placeholder="Título, descrição ou disciplina" />
           </label>
           <Filtro id="filtro-disciplina" rotulo="Disciplina" valor={disciplina} aoAlterar={setDisciplina} opcoes={opcoesDisciplina} />
-          <Filtro id="filtro-periodo" rotulo="Período" valor={periodo} aoAlterar={setPeriodo} opcoes={opcoesPeriodo} />
         </div>
       ) : null}
 
@@ -274,7 +306,12 @@ function FormularioAtividade({ aoSalvar }) {
 
   function atualizarCampo(evento) {
     const { name, value } = evento.target;
-    setFormulario((atual) => ({ ...atual, [name]: value }));
+    setFormulario((atual) => ({
+      ...atual,
+      [name]: value,
+      ...(name === "unidade" && value === "SENAI" ? { disciplina: "" } : {}),
+      ...(name === "unidade" && value === "SESI" ? { disciplina: "" } : {}),
+    }));
   }
 
   function atualizarArquivo(evento) {
@@ -363,7 +400,14 @@ function FormularioAtividade({ aoSalvar }) {
         </label>
         <label className="campo" htmlFor="disciplina-atividade">
           Disciplina
-          <input id="disciplina-atividade" name="disciplina" value={formulario.disciplina} onChange={atualizarCampo} />
+          {formulario.unidade === "SENAI" || formulario.unidade === "SESI" ? (
+            <select id="disciplina-atividade" name="disciplina" value={formulario.disciplina} onChange={atualizarCampo} required>
+              <option value="">Selecione uma matéria</option>
+              {(formulario.unidade === "SENAI" ? MATERIAS_SENAI : MATERIAS_SESI).map((materia) => (
+                <option value={materia} key={materia}>{materia}</option>
+              ))}
+            </select>
+          ) : null}
         </label>
         <label className="campo" htmlFor="tipo-ensino-atividade">
           Tipo de ensino <span className="campo-opcional">opcional</span>
@@ -391,6 +435,81 @@ function FormularioAtividade({ aoSalvar }) {
           </button>
         </div>
       </form>
+    </section>
+  );
+}
+
+function GerenciarAtividades({ atividades, aoExcluir }) {
+  const [excluindoId, setExcluindoId] = useState(null);
+  const [erro, setErro] = useState("");
+
+  async function excluir(atividade) {
+    if (!window.confirm(`Excluir "${atividade.titulo}"? Essa ação não pode ser desfeita.`)) return;
+
+    setErro("");
+    setExcluindoId(atividade.id);
+    try {
+      await aoExcluir(atividade.id);
+    } catch (falha) {
+      setErro(falha.message || "Não foi possível excluir a atividade.");
+    } finally {
+      setExcluindoId(null);
+    }
+  }
+
+  return (
+    <section className="admin-lista" aria-labelledby="titulo-gerenciar-atividades">
+      <div className="cabecalho-secao">
+        <div>
+          <p className="rotulo-secao">Acervo publicado</p>
+          <h2 id="titulo-gerenciar-atividades">Gerenciar atividades</h2>
+        </div>
+        <p className="contador-atividades">{atividades.length} {atividades.length === 1 ? "atividade" : "atividades"}</p>
+      </div>
+      {erro ? <p className="mensagem-formulario mensagem-erro" role="alert">{erro}</p> : null}
+      {atividades.length === 0 ? (
+        <div className="estado-vazio"><h3>Nenhuma atividade cadastrada.</h3></div>
+      ) : (
+        <ul className="lista-admin-atividades">
+          {atividades.map((atividade) => (
+            <li className="admin-atividade" key={atividade.id}>
+              <div className="admin-atividade-info">
+                <h3>{atividade.titulo}</h3>
+                <p>{[atividade.unidade, atividade.disciplina?.nome_materia, atividade.periodo].filter(Boolean).join(" · ")}</p>
+              </div>
+              <button
+                className="botao-excluir-atividade"
+                type="button"
+                onClick={() => excluir(atividade)}
+                disabled={excluindoId === atividade.id}
+                aria-label={`Excluir ${atividade.titulo}`}
+              >
+                {excluindoId === atividade.id ? "Excluindo…" : "Excluir"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function PainelAdministracao({ atividades, aoSalvar, aoExcluir }) {
+  return (
+    <section className="painel-administracao" aria-labelledby="titulo-painel">
+      <header className="admin-boas-vindas">
+        <div className="admin-boas-vindas-texto">
+          <p className="sobretitulo">Área do autor</p>
+          <h1 id="titulo-painel">Painel de atividades</h1>
+          <p>Cadastre novos trabalhos e organize as atividades já publicadas no portfólio.</p>
+        </div>
+        <div className="admin-resumo" aria-label={`${atividades.length} atividades publicadas`}>
+          <strong>{atividades.length}</strong>
+          <span>{atividades.length === 1 ? "atividade publicada" : "atividades publicadas"}</span>
+        </div>
+      </header>
+      <FormularioAtividade aoSalvar={aoSalvar} />
+      <GerenciarAtividades atividades={atividades} aoExcluir={aoExcluir} />
     </section>
   );
 }
@@ -472,6 +591,7 @@ export default function EstudioApp() {
   const [erroCarregamento, setErroCarregamento] = useState(false);
   const [tentativa, setTentativa] = useState(0);
   const [autenticado, setAutenticado] = useState(false);
+  const [painelAtivo, setPainelAtivo] = useState(false);
   const [verificandoSessao, setVerificandoSessao] = useState(true);
   const [loginAberto, setLoginAberto] = useState(false);
 
@@ -498,8 +618,15 @@ export default function EstudioApp() {
   useEffect(() => {
     const controlador = new AbortController();
     consultarSessao(controlador.signal)
-      .then((sessao) => setAutenticado(Boolean(sessao.autenticado)))
-      .catch(() => setAutenticado(false))
+      .then((sessao) => {
+        const sessaoAtiva = Boolean(sessao.autenticado);
+        setAutenticado(sessaoAtiva);
+        setPainelAtivo(sessaoAtiva);
+      })
+      .catch(() => {
+        setAutenticado(false);
+        setPainelAtivo(false);
+      })
       .finally(() => { if (!controlador.signal.aborted) setVerificandoSessao(false); });
     return () => controlador.abort();
   }, []);
@@ -511,7 +638,13 @@ export default function EstudioApp() {
   async function entrar(credenciais) {
     await iniciarSessao(credenciais);
     setAutenticado(true);
+    setPainelAtivo(true);
     setLoginAberto(false);
+  }
+
+  async function removerAtividade(id) {
+    await excluirAtividade(id);
+    setAtividades((atuais) => atuais.filter((atividade) => atividade.id !== id));
   }
 
   async function sair() {
@@ -519,6 +652,7 @@ export default function EstudioApp() {
       await encerrarSessao();
     } finally {
       setAutenticado(false);
+      setPainelAtivo(false);
     }
   }
 
@@ -527,25 +661,34 @@ export default function EstudioApp() {
       <a className="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
       <BarraNavegacao
         autenticado={autenticado}
+        painelAtivo={painelAtivo}
         tema={tema}
         aoAlterarTema={() => setTema((atual) => atual === "dark" ? "light" : "dark")}
         aoEntrar={() => setLoginAberto(true)}
+        aoAlternarPainel={() => setPainelAtivo((atual) => !atual)}
         aoSair={sair}
       />
-      <Apresentacao />
-      <main id="conteudo">
-        <SecaoAtividades
-          atividades={atividades}
-          carregando={carregando}
-          erro={erroCarregamento}
-          aoTentarNovamente={() => setTentativa((atual) => atual + 1)}
-          aoAbrir={(atividade) => {
-            focoAnteriorRef.current = document.activeElement;
-            setAtividadeSelecionada(atividade);
-          }}
-        />
-        {autenticado ? <FormularioAtividade aoSalvar={adicionarAtividade} /> : null}
-      </main>
+      {autenticado && painelAtivo ? (
+        <main id="conteudo">
+          <PainelAdministracao atividades={atividades} aoSalvar={adicionarAtividade} aoExcluir={removerAtividade} />
+        </main>
+      ) : (
+        <>
+          <Apresentacao />
+          <main id="conteudo">
+            <SecaoAtividades
+              atividades={atividades}
+              carregando={carregando}
+              erro={erroCarregamento}
+              aoTentarNovamente={() => setTentativa((atual) => atual + 1)}
+              aoAbrir={(atividade) => {
+                focoAnteriorRef.current = document.activeElement;
+                setAtividadeSelecionada(atividade);
+              }}
+            />
+          </main>
+        </>
+      )}
       <Rodape />
       <DetalheAtividade atividade={atividadeSelecionada} aoFechar={setAtividadeSelecionada} focoAnteriorRef={focoAnteriorRef} />
       <ModalLogin aberto={loginAberto && !verificandoSessao} aoFechar={() => setLoginAberto(false)} aoEntrar={entrar} />

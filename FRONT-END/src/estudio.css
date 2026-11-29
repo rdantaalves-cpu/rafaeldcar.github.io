@@ -135,6 +135,8 @@ main,
 .estado-carregamento,
 .estado-vazio,
 .formulario,
+.admin-boas-vindas,
+.admin-atividade,
 .detalhe-modal {
   position: relative;
   isolation: isolate;
@@ -148,6 +150,8 @@ main,
 .estado-carregamento::before,
 .estado-vazio::before,
 .formulario::before,
+.admin-boas-vindas::before,
+.admin-atividade::before,
 .detalhe-modal::before {
   position: absolute;
   z-index: 0;
@@ -171,6 +175,8 @@ main,
 .estado-carregamento > *,
 .estado-vazio > *,
 .formulario > *,
+.admin-boas-vindas > *,
+.admin-atividade > *,
 .detalhe-modal > :not(.fechar-modal) {
   position: relative;
   z-index: 1;
@@ -258,6 +264,13 @@ main,
 .link-navegacao:hover {
   background: #303438;
   color: #fff;
+}
+
+.botao-navegacao {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .marca span {
@@ -359,6 +372,193 @@ main {
   display: block;
 }
 
+.painel-administracao {
+  padding-block: 42px 72px;
+}
+
+.admin-boas-vindas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 30px;
+  padding: clamp(24px, 5vw, 42px);
+  border: 1.5px solid var(--green-soft);
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--green-soft);
+}
+
+.admin-boas-vindas-texto {
+  max-width: 700px;
+}
+
+.admin-boas-vindas .sobretitulo {
+  margin-bottom: 10px;
+  color: var(--green-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-boas-vindas h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+}
+
+.admin-boas-vindas-texto > p:last-child {
+  max-width: 580px;
+  margin: 12px 0 0;
+  color: #d5d8d6;
+}
+
+.admin-resumo {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 148px;
+  padding: 14px 18px;
+  border: 1px solid rgb(183 255 60 / 48%);
+  border-radius: 18px;
+  background: rgb(183 255 60 / 9%);
+  color: #fff;
+  text-align: center;
+}
+
+.admin-resumo strong {
+  color: var(--green-soft);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.admin-resumo span {
+  color: #e4e8df;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.painel-administracao > .secao-cadastro {
+  padding-block: 28px 42px;
+}
+
+.admin-lista {
+  padding-top: 34px;
+  border-top: 1px solid var(--page-divider);
+}
+
+.admin-lista .cabecalho-secao {
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.admin-lista .rotulo-secao {
+  margin: 0 0 8px;
+  color: var(--page-copy);
+  font-size: 0.86rem;
+}
+
+.admin-lista h2 {
+  margin: 0;
+  color: var(--page-heading);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.admin-lista .contador-atividades {
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid var(--filter-border);
+  border-radius: 999px;
+}
+
+.lista-admin-atividades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-atividade {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 18px;
+  border: 1.5px solid #52585a;
+  border-radius: var(--radius-card);
+  background: #303438;
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 28%);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-atividade:hover {
+  transform: translateY(-2px);
+  border-color: var(--green-soft);
+  box-shadow: 5px 6px 0 rgb(0 0 0 / 32%);
+}
+
+.admin-atividade::after {
+  position: absolute;
+  inset: 14px auto 14px 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--green-soft);
+  content: "";
+}
+
+.admin-atividade-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-atividade h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
+.admin-atividade p {
+  margin: 5px 0 0;
+  color: #c4c6c2;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.botao-excluir-atividade {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #e08b8b;
+  border-radius: 12px;
+  background: transparent;
+  color: #ffb1b1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.botao-excluir-atividade:hover:not(:disabled) {
+  border-color: #e08b8b;
+  background: #a93c3c;
+  color: #fff;
+}
+
+.botao-excluir-atividade:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .secao-atividades,
 .secao-cadastro {
   border-top: 1px solid var(--page-divider);
@@ -395,7 +595,7 @@ main {
 
 .filtros {
   display: grid;
-  grid-template-columns: minmax(210px, 1.7fr) repeat(3, minmax(130px, 1fr));
+  grid-template-columns: minmax(210px, 1.7fr) repeat(2, minmax(130px, 1fr));
   gap: 14px;
   margin-bottom: 24px;
   padding: 18px;
@@ -458,6 +658,7 @@ main {
 .campo select {
   cursor: pointer;
 }
+
 
 .opcoes-unidade {
   display: grid;
@@ -692,6 +893,15 @@ main {
 
 .cadastro-introducao h2 {
   max-width: 360px;
+}
+
+.painel-administracao .cadastro-introducao .rotulo-secao {
+  margin: 0 0 10px;
+  color: var(--green-soft);
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
 }
 
 .formulario {
@@ -931,8 +1141,16 @@ main {
     gap: 26px;
   }
 
+  .painel-administracao > .secao-cadastro {
+    gap: 22px;
+  }
+
   .secao-cadastro .cadastro-introducao {
     position: static;
+  }
+
+  .lista-admin-atividades {
+    grid-template-columns: 1fr;
   }
 
   .filtros {
@@ -1052,6 +1270,41 @@ main {
 
   .secao-cadastro {
     padding-block: 44px;
+  }
+
+  .painel-administracao {
+    padding-block: 28px 48px;
+  }
+
+  .admin-boas-vindas {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .admin-resumo {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  .admin-resumo strong {
+    font-size: 1.5rem;
+  }
+
+  .admin-atividade {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 12px 14px 16px;
+  }
+
+  .botao-excluir-atividade {
+    padding-inline: 9px;
   }
 
   .formulario {

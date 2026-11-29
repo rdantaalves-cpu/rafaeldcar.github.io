@@ -3,6 +3,16 @@ const sequelize = require("../database");
 
 const TAMANHO_MAXIMO_ARQUIVO = 5 * 1024 * 1024;
 const TIPOS_IMAGEM_VALIDOS = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
+const MATERIAS_SENAI = new Set([
+  "BANCO DE DADOS",
+  "CODIFICAÇÃO PARA BACKEND",
+  "DESENVOLVIMENTO DE API'S",
+  "INTERAÇÃO COM API'S",
+  "PROJETO DE FRONT-END",
+  "TESTES DE BACK-END",
+  "TESTES DE FRONT-END",
+]);
+const MATERIAS_SESI = new Set(["HUMANAS", "LINGUAGENS", "NATUREZA", "MATEMÁTICA"]);
 
 function validarDataUrl(valor, tiposValidos) {
   if (typeof valor !== "string") return false;
@@ -57,6 +67,18 @@ class Atividade extends Model {
     if (dados.unidade !== undefined && dados.unidade !== null && dados.unidade !== "") {
       if (typeof dados.unidade !== "string" || !["SENAI", "SESI"].includes(dados.unidade.trim().toUpperCase())) {
         erros.push("O campo 'unidade' deve ser 'SENAI' ou 'SESI'.");
+      } else if (
+        dados.unidade.trim().toUpperCase() === "SENAI"
+        && typeof dados.disciplina?.nome_materia === "string"
+        && !MATERIAS_SENAI.has(dados.disciplina.nome_materia.trim().toUpperCase())
+      ) {
+        erros.push("Para atividades do SENAI, selecione uma das matérias configuradas.");
+      } else if (
+        dados.unidade.trim().toUpperCase() === "SESI"
+        && typeof dados.disciplina?.nome_materia === "string"
+        && !MATERIAS_SESI.has(dados.disciplina.nome_materia.trim().toUpperCase())
+      ) {
+        erros.push("Para atividades do SESI, selecione uma das matérias configuradas.");
       }
     }
 

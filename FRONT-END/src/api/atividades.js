@@ -34,6 +34,17 @@ export async function criarAtividade(atividade) {
   });
 }
 
+export async function excluirAtividade(id) {
+  const resposta = await fetch(`${ENDPOINT_ATIVIDADES}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!resposta.ok) {
+    const dados = await resposta.json().catch(() => null);
+    throw new Error(dados?.erro || "Não foi possível excluir a atividade.");
+  }
+}
+
 export async function consultarSessao(signal) {
   return requisitarJson(`${ENDPOINT_AUTH}/session`, "Não foi possível verificar a sessão.", {
     signal,

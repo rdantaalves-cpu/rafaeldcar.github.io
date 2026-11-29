@@ -6,6 +6,7 @@ const exigirAutenticacao = require("../middleware/exigirAutenticacao");
 const router = express.Router();
 
 router.post("/", exigirAutenticacao, atividadeController.criarAtividade);
+router.delete("/:id", exigirAutenticacao, atividadeController.excluirAtividade);
 router.get("/", atividadeController.listarAtividades);
 
 module.exports = router;

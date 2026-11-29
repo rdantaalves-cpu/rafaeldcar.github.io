@@ -101,6 +101,14 @@ Título e descrição são obrigatórios. Unidade aceita `SENAI` ou `SESI`. Imag
 
 Lista as atividades públicas em ordem decrescente de criação; retorna `[]` quando o acervo está vazio.
 
+### `DELETE /api/atividades/:id`
+
+Exclui uma atividade pelo ID; exige sessão autenticada.
+
+- `204`: atividade excluída.
+- `401`: sessão ausente ou expirada.
+- `404`: atividade não encontrada.
+
 ## CORS e cookies
 
 O CORS aceita somente as origens em `FRONTEND_URL` e envia cookies com credenciais. Para publicar frontend e API em domínios diferentes, informe a origem completa do frontend, sem barra final. Requisições de escrita com cabeçalho `Origin` não autorizado recebem `403`.
