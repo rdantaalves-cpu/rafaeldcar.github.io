@@ -6,11 +6,11 @@ const TIPOS_IMAGEM_VALIDOS = new Set(["image/jpeg", "image/png", "image/gif", "i
 const MATERIAS_SENAI = new Set([
   "BANCO DE DADOS",
   "CODIFICAÇÃO PARA BACKEND",
+  "CODIFICAÇÃO PARA FRONTEND",
   "DESENVOLVIMENTO DE API'S",
   "INTERAÇÃO COM API'S",
   "PROJETO DE FRONT-END",
   "TESTES DE BACK-END",
-  "TESTES DE FRONT-END",
 ]);
 const MATERIAS_SESI = new Set(["HUMANAS", "LINGUAGENS", "NATUREZA", "MATEMÁTICA"]);
 

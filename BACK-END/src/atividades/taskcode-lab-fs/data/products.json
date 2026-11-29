@@ -1,0 +1,40 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Café Coado",
+      "description": "Café tradicional",
+      "price": 5,
+      "available": true,
+      "createdAt": "2026-03-19T08:00:00.000Z",
+      "updatedAt": null
+    },
+    {
+      "id": 2,
+      "name": "Espresso",
+      "description": "Café forte e encorpado",
+      "price": 6.5,
+      "available": true,
+      "createdAt": "2026-03-19T08:10:00.000Z",
+      "updatedAt": null
+    },
+    {
+      "id": 3,
+      "name": "Cappuccino",
+      "description": "Café com leite vaporizado",
+      "price": 8,
+      "available": true,
+      "createdAt": "2026-03-19T08:20:00.000Z",
+      "updatedAt": null
+    },
+    {
+      "id": 4,
+      "name": "Cold Brew",
+      "description": "Café gelado suave",
+      "price": 9.5,
+      "available": false,
+      "createdAt": "2026-03-19T08:30:00.000Z",
+      "updatedAt": null
+    }
+  ]
+}

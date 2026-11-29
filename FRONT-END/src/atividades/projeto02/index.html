@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Card interativo de jogador com estatísticas, pedido de amizade e painel do clã."
+    />
+    <title>Card de jogador — Projeto 02</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <article class="player-card" aria-labelledby="player-name">
+        <header class="card-header">
+          <div class="avatar-wrapper">
+            <img class="avatar" src="./avatar.svg" alt="Avatar de CyberNinja" />
+            <span class="level-badge">Lvl 12</span>
+          </div>
+          <h1 class="player-name" id="player-name">CyberNinja</h1>
+          <p class="player-rank">Arena 20 - Campeão</p>
+        </header>
+
+        <section class="card-stats" aria-label="Estatísticas do jogador">
+          <div class="stat">
+            <span class="stat-value">8.450</span>
+            <span class="stat-label">Troféus</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">62%</span>
+            <span class="stat-label">Vitórias</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">1,4k</span>
+            <span class="stat-label">Partidas</span>
+          </div>
+        </section>
+
+        <div class="card-actions">
+          <button class="btn-action" id="friend-button" type="button" aria-pressed="false">
+            Adicionar Amigo
+          </button>
+          <button
+            class="btn-action secondary"
+            id="clan-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="clan-panel"
+          >
+            Ver Clã
+          </button>
+        </div>
+
+        <section class="clan-panel" id="clan-panel" aria-label="Membros do clã" hidden>
+          <h2>Membros Online:</h2>
+          <ul>
+            <li><span>Katos_BR</span><span>Líder</span></li>
+            <li><span>Jinx_Toxic</span><span>Co-líder</span></li>
+            <li><span>Faker_Wannabe</span><span>Membro</span></li>
+            <li><span>NoobMaster69</span><span>Membro</span></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>
