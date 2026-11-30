@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   consultarSessao,
   criarAtividade,
@@ -21,6 +22,12 @@ const MATERIAS_SENAI = [
   "TESTES DE BACK-END",
 ];
 const MATERIAS_SESI = ["HUMANAS", "LINGUAGENS", "NATUREZA", "MATEMÁTICA"];
+const LINKS_SHAREPOINT_SESI = {
+  HUMANAS: "https://sesiedual.sharepoint.com/:o:/s/team_2026-nem-inf-3-020-2-163-173-nem-chs/cgr1KEFP2uDvSr_3Ibhc4RyMEgUCDTL8IjdG1TJVdwz3m2og6g",
+  LINGUAGENS: "https://sesiedual.sharepoint.com/:o:/s/team_2026-nem-inf-3-020-2-163-173-nem-lit/cgpdCPjq-C9TSr5JscG0cCRmEgUCRrr5xT3LZ6jLw_7NKQ9uwQ",
+  NATUREZA: "https://sesiedual.sharepoint.com/:o:/s/team_2026-nem-inf-3-020-2-163-173-nem-cnt/cgpgqIGMl-ZKToA9br6nNEEWEgUCenuPIp8bxKWpuW6tDdZjnQ",
+  "MATEMÁTICA": "https://sesiedual.sharepoint.com/:o:/s/team_2026-nem-inf-3-020-2-163-173-nem-mat/cgpmxf5QyQo3TKLc77fkVisdEgUC4fKhjK_HnDzh2Ifmcl2RIA?classId=5283ae18-5959-493f-9f90-34850a9f0b53&assignmentId=ae9587f8-71b3-483b-b908-6005c193503d&submissionId=5ad88e81-49b7-d25a-10a5-824c30c4695d",
+};
 
 function obterTemaInicial() {
   try {
@@ -96,7 +103,109 @@ function BarraNavegacao({
   );
 }
 
+function PerfilCriador({ aoFechar, botaoFotoRef }) {
+  const modalRef = useRef(null);
+
+  useEffect(() => {
+    const modal = modalRef.current;
+    const fecharComTeclado = (evento) => {
+      if (evento.key !== "Tab") return;
+
+      const elementosFocaveis = modal.querySelectorAll("button");
+      const primeiro = elementosFocaveis[0];
+      const ultimo = elementosFocaveis[elementosFocaveis.length - 1];
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primeiro.focus();
+      }
+    };
+
+    modal.querySelector("button")?.focus();
+    document.addEventListener("keydown", fecharComTeclado);
+    document.body.classList.add("modal-aberto");
+    return () => {
+      document.removeEventListener("keydown", fecharComTeclado);
+      document.body.classList.remove("modal-aberto");
+      botaoFotoRef.current?.focus();
+    };
+  }, [aoFechar, botaoFotoRef]);
+
+  return createPortal(
+    <div
+      className="sobreposicao-modal"
+      onKeyDown={(evento) => {
+        if (evento.key === "Escape") {
+          evento.preventDefault();
+          aoFechar();
+        }
+      }}
+      onMouseDown={(evento) => evento.target === evento.currentTarget && aoFechar()}
+    >
+      <section className="perfil-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="titulo-perfil" aria-describedby="descricao-perfil">
+        <button className="fechar-modal" type="button" onClick={aoFechar} aria-label="Fechar perfil">
+          <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+        <header className="perfil-cabecalho">
+          <img src={fotoRafael} alt="" />
+          <div>
+            <p className="rotulo-secao">Quem está por trás deste portfólio</p>
+            <h2 id="titulo-perfil">Rafael Danta Alves Cardozo</h2>
+            <p id="descricao-perfil">Estudante do Ensino Médio com formação técnica e profissional na área de Informática.</p>
+            <ul className="perfil-etiquetas" aria-label="Formação do criador">
+              <li>Ensino Médio · 3º ano</li>
+              <li>Informática</li>
+              <li>SESI + SENAI</li>
+            </ul>
+          </div>
+        </header>
+        <div className="perfil-conteudo">
+          <section className="perfil-bloco">
+            <h3>Minha formação</h3>
+            <p>
+              Estou no 3º ano do Ensino Médio, no itinerário técnico e profissional de Informática,
+              com estudos no SESI e no SENAI. Minha formação combina conhecimentos de tecnologia
+              com as áreas de Linguagens, Matemática, Ciências da Natureza e Ciências Humanas.
+            </p>
+          </section>
+          <section className="perfil-bloco">
+            <h3>O que você encontra aqui</h3>
+            <p>
+              Este portfólio reúne atividades, projetos e registros da minha trajetória escolar.
+              Na área de tecnologia, apresento estudos e exercícios de desenvolvimento front-end
+              e back-end, APIs, banco de dados, SQL e organização de informações. Também compartilho
+              aprendizados e trabalhos desenvolvidos nas matérias do SESI.
+            </p>
+          </section>
+          <section className="perfil-bloco">
+            <h3>Como estou aprendendo</h3>
+            <p>
+              Cada registro mostra um passo do meu processo: compreender os conceitos, praticar,
+              revisar o que fiz e conectar os conteúdos com situações e projetos. O acervo inclui
+              desde exercícios de programação e consultas a dados até estudos interdisciplinares
+              sobre sociedade, cultura, ciência e matemática.
+            </p>
+          </section>
+          <section className="perfil-bloco perfil-destaque">
+            <h3>O propósito do portfólio</h3>
+            <p>
+              Organizar minha produção em um só lugar, acompanhar minha evolução e apresentar
+              com clareza o que venho estudando e desenvolvendo durante a formação.
+            </p>
+          </section>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
 function Apresentacao() {
+  const [perfilAberto, setPerfilAberto] = useState(false);
+  const botaoFotoRef = useRef(null);
+
   return (
     <section className="apresentacao" id="inicio" aria-labelledby="titulo-principal">
       <div className="apresentacao-texto">
@@ -107,9 +216,19 @@ function Apresentacao() {
         </p>
         <a className="link-principal" href="#atividades">Ver atividades <span aria-hidden="true">↓</span></a>
       </div>
-      <div className="apresentacao-foto">
-        <img src={fotoRafael} alt="Rafael Danta Alves Cardozo" />
-      </div>
+      <button
+        className="apresentacao-foto"
+        ref={botaoFotoRef}
+        type="button"
+        onClick={() => setPerfilAberto(true)}
+        aria-label="Conheça o criador: Rafael Danta Alves Cardozo"
+        aria-haspopup="dialog"
+        aria-expanded={perfilAberto}
+      >
+        <img src={fotoRafael} alt="" />
+        <span className="convite-perfil" aria-hidden="true">Sobre o criador <span>↗</span></span>
+      </button>
+      {perfilAberto ? <PerfilCriador aoFechar={() => setPerfilAberto(false)} botaoFotoRef={botaoFotoRef} /> : null}
     </section>
   );
 }
@@ -156,6 +275,7 @@ function FiltroUnidade({ valor, aoAlterar }) {
 function AtividadeCard({ atividade, aoAbrir }) {
   const materia = atividade.disciplina?.nome_materia;
   const periodo = atividade.periodo || formatarData(atividade.data_criacao);
+  const linkSharePoint = atividade.unidade === "SESI" ? LINKS_SHAREPOINT_SESI[materia] : null;
   return (
     <article className="atividade">
       {atividade.imagem ? (
@@ -169,9 +289,16 @@ function AtividadeCard({ atividade, aoAbrir }) {
         </div>
         <h3>{atividade.titulo}</h3>
         <p>{atividade.descricao}</p>
-        <button type="button" className="link-detalhes" onClick={() => aoAbrir(atividade)}>
-          Ver atividade <span aria-hidden="true">↗</span>
-        </button>
+        <div className="acoes-atividade">
+          <button type="button" className="link-detalhes" onClick={() => aoAbrir(atividade)}>
+            Ver atividade <span aria-hidden="true">↗</span>
+          </button>
+          {linkSharePoint ? (
+            <a className="link-detalhes link-sharepoint" href={linkSharePoint} target="_blank" rel="noopener noreferrer">
+              Caderno no SharePoint <span aria-hidden="true">↗</span>
+            </a>
+          ) : null}
+        </div>
       </div>
     </article>
   );
@@ -200,7 +327,9 @@ function SecaoAtividades({ atividades, carregando, erro, aoTentarNovamente, aoAb
       <div className="cabecalho-secao">
         <h2 id="titulo-atividades">Atividades</h2>
         {atividades.length > 0 ? (
-          <p className="contador-atividades">{atividades.length} {atividades.length === 1 ? "registro" : "registros"}</p>
+          <p className="contador-atividades">
+            {filtradas.length} {filtradas.length === 1 ? "registro" : "registros"}
+          </p>
         ) : null}
       </div>
 
@@ -279,10 +408,15 @@ function DetalheAtividade({ atividade, aoFechar, focoAnteriorRef }) {
   }, [atividade, aoFechar, focoAnteriorRef]);
 
   if (!atividade) return null;
+  const linkSharePoint = atividade.unidade === "SESI"
+    ? LINKS_SHAREPOINT_SESI[atividade.disciplina?.nome_materia]
+    : null;
   return (
     <div className="sobreposicao-modal" onMouseDown={(evento) => evento.target === evento.currentTarget && aoFechar(null)}>
       <section className="detalhe-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="titulo-detalhe">
-        <button className="fechar-modal" type="button" onClick={() => aoFechar(null)} aria-label="Fechar detalhes">Fechar <span aria-hidden="true">×</span></button>
+        <button className="fechar-modal" type="button" onClick={() => aoFechar(null)} aria-label="Fechar detalhes">
+          <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
         {atividade.imagem ? <img className="detalhe-imagem" src={atividade.imagem} alt={`Imagem da atividade: ${atividade.titulo}`} /> : null}
         <div className="detalhe-corpo">
           <p className="rotulo-secao">{[atividade.unidade, atividade.disciplina?.nome_materia, atividade.periodo].filter(Boolean).join(" · ")}</p>
@@ -290,6 +424,7 @@ function DetalheAtividade({ atividade, aoFechar, focoAnteriorRef }) {
           <p className="detalhe-descricao">{atividade.descricao}</p>
           {atividade.data_criacao ? <p className="data-criacao">Publicado em {formatarData(atividade.data_criacao)}</p> : null}
           <div className="links-arquivos">
+            {linkSharePoint ? <a href={linkSharePoint} target="_blank" rel="noopener noreferrer">Abrir caderno no SharePoint</a> : null}
             {atividade.imagem ? <a href={atividade.imagem} target="_blank" rel="noopener noreferrer">Abrir imagem</a> : null}
             {atividade.pdf ? <a href={atividade.pdf} target="_blank" rel="noopener noreferrer">Abrir PDF</a> : null}
             {!atividade.imagem && !atividade.pdf ? <span>Nenhum arquivo anexado.</span> : null}
@@ -554,7 +689,9 @@ function ModalLogin({ aberto, aoFechar, aoEntrar }) {
   return (
     <div className="sobreposicao-modal" onMouseDown={(evento) => evento.target === evento.currentTarget && aoFechar()}>
       <section className="detalhe-modal modal-login" role="dialog" aria-modal="true" aria-labelledby="titulo-login">
-        <button className="fechar-modal" type="button" onClick={aoFechar} aria-label="Fechar login">Fechar <span aria-hidden="true">×</span></button>
+        <button className="fechar-modal" type="button" onClick={aoFechar} aria-label="Fechar login">
+          <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
         <div className="detalhe-corpo">
           <p className="rotulo-secao">Área do autor</p>
           <h2 id="titulo-login">Entrar</h2>
