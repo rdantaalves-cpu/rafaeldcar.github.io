@@ -97,6 +97,16 @@ Título e descrição são obrigatórios. Unidade aceita `SENAI` ou `SESI`. Imag
 - `401`: sessão ausente ou expirada.
 - `413`: corpo da requisição acima do limite.
 
+### `PUT /api/atividades/:id`
+
+Atualiza uma atividade existente; exige sessão autenticada. Recebe o mesmo objeto JSON do cadastro. Para manter uma imagem ou PDF existente, envie novamente o respectivo Data URL; envie `null` para remover o anexo.
+
+- `200`: atividade atualizada; retorna o registro atualizado.
+- `400`: dados inválidos.
+- `401`: sessão ausente ou expirada.
+- `404`: atividade não encontrada.
+- `413`: corpo da requisição acima do limite.
+
 ### `GET /api/atividades`
 
 Lista as atividades públicas em ordem decrescente de criação; retorna `[]` quando o acervo está vazio.

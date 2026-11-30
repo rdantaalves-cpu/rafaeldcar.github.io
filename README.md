@@ -1,6 +1,6 @@
 # Portfólio Acadêmico
 
-Portfólio responsivo feito com React e Vite, com API Express e persistência MySQL via Sequelize. A aplicação apresenta projetos, atividades escolares e o percurso de Rafael Danta Alves Cardozo no SESI e no SENAI.
+Portfólio responsivo feito com React e Vite, com API Express e persistência MySQL via Sequelize. A aplicação apresenta projetos, atividades escolares e o percurso de Raphael Danta Alves Cardozo no SESI e no SENAI.
 
 Após entrar na área do autor, o painel de administração permite cadastrar atividades e excluir registros existentes. A exclusão exige sessão autenticada e confirmação.
 

@@ -23,7 +23,7 @@ app.use(cors({
     callback(null, !origem || origensPermitidas.has(origem));
   },
   credentials: true,
-  methods: ["GET", "POST", "DELETE", "OPTIONS"],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type"],
   maxAge: 600,
 }));

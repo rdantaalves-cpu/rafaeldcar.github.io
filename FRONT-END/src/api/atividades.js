@@ -34,6 +34,19 @@ export async function criarAtividade(atividade) {
   });
 }
 
+export async function atualizarAtividade(id, atividade) {
+  return requisitarJson(
+    `${ENDPOINT_ATIVIDADES}/${encodeURIComponent(id)}`,
+    "Não foi possível atualizar a atividade.",
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(atividade),
+    },
+  );
+}
+
 export async function excluirAtividade(id) {
   const resposta = await fetch(`${ENDPOINT_ATIVIDADES}/${encodeURIComponent(id)}`, {
     method: "DELETE",
