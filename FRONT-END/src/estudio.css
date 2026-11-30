@@ -301,6 +301,8 @@ main,
   min-height: 370px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 5vw, 64px);
   margin-top: 24px;
   padding: clamp(36px, 6vw, 68px);
   border: 1.5px solid var(--ink);
@@ -310,7 +312,27 @@ main,
 }
 
 .apresentacao-texto {
-  max-width: 840px;
+  max-width: 720px;
+  flex: 1 1 auto;
+}
+
+.apresentacao-foto {
+  width: clamp(200px, 25vw, 280px);
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--surface-control);
+  box-shadow: 8px 8px 0 var(--green-soft);
+  transform: rotate(2deg);
+}
+
+.apresentacao-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
 }
 
 .sobretitulo {
@@ -1134,6 +1156,11 @@ main {
 @media (max-width: 850px) {
   .apresentacao {
     min-height: 340px;
+    gap: 28px;
+  }
+
+  .apresentacao-foto {
+    width: clamp(180px, 27vw, 230px);
   }
 
   .secao-cadastro {
@@ -1215,11 +1242,20 @@ main {
   }
 
   .apresentacao {
+    flex-direction: column;
+    align-items: flex-start;
     min-height: 0;
     margin-top: 20px;
     padding: 34px 26px;
     border-radius: 24px;
     box-shadow: 4px 4px 0 var(--green-soft);
+  }
+
+  .apresentacao-foto {
+    width: min(58%, 220px);
+    align-self: center;
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 var(--green-soft);
   }
 
   .apresentacao h1 {

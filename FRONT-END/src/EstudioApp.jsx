@@ -7,6 +7,7 @@ import {
   iniciarSessao,
   listarAtividades,
 } from "./api/atividades";
+import fotoRafael from "./assets/img/foto-rafael.png";
 
 const TAMANHO_MAXIMO_ARQUIVO = 5 * 1024 * 1024;
 const CHAVE_TEMA = "portfolio-tema";
@@ -105,6 +106,9 @@ function Apresentacao() {
           Projetos e atividades desenvolvidos durante minha formação no SESI e no SENAI.
         </p>
         <a className="link-principal" href="#atividades">Ver atividades <span aria-hidden="true">↓</span></a>
+      </div>
+      <div className="apresentacao-foto">
+        <img src={fotoRafael} alt="Rafael Danta Alves Cardozo" />
       </div>
     </section>
   );
